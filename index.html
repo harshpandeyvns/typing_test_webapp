@@ -8,28 +8,58 @@
 </head>
 <body>
     <div class="container">
-        <h1>Typing Speed Test</h1>
-        
+        <header class="header">
+            <h1>Typing Speed Test</h1>
+            <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme">Dark Mode</button>
+        </header>
+
+        <div class="controls">
+            <label for="duration">Duration:</label>
+            <select id="duration">
+                <option value="30">30 seconds</option>
+                <option value="60" selected>60 seconds</option>
+                <option value="120">120 seconds</option>
+            </select>
+        </div>
+
         <div class="card sentence-card">
             <p id="sentence">Click "Start Test" to begin typing!</p>
+            <div class="progress">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
         </div>
-        
+
         <textarea id="input" placeholder="Start typing here..." disabled></textarea>
-        
+
         <div class="stats">
-            <div>WPM: <span id="wpm">0</span></div>
-            <div>Accuracy: <span id="accuracy">0</span>%</div>
-            <div>Time: <span id="timer">0</span>s</div>
-            <div>Highest WPM: <span id="highest">0</span></div>
+            <div class="stat">
+                <span class="stat-label">WPM</span>
+                <span id="wpm" class="stat-value">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Accuracy</span>
+                <span id="accuracy" class="stat-value">0%</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Time</span>
+                <span id="timer" class="stat-value">60s</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Best WPM</span>
+                <span id="highest" class="stat-value">0</span>
+            </div>
         </div>
-        
+
         <div class="buttons">
-            <button id="start">Start Test</button>
-            <button id="reset">Reset</button>
+            <button id="start" class="btn primary">Start Test</button>
+            <button id="reset" class="btn">Reset</button>
         </div>
 
         <div class="leaderboard card">
-            <h2>Leaderboard</h2>
+            <div class="leaderboard-header">
+                <h2>Leaderboard</h2>
+                <button id="clear-board" class="btn small">Clear</button>
+            </div>
             <ol id="leaderboard"></ol>
         </div>
 

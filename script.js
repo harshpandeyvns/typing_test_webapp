@@ -20,20 +20,35 @@ const highestEl = document.getElementById("highest");
 const startBtn = document.getElementById("start");
 const resetBtn = document.getElementById("reset");
 const leaderboardEl = document.getElementById("leaderboard");
+const durationEl = document.getElementById("duration");
+const progressBarEl = document.getElementById("progress-bar");
+const themeToggle = document.getElementById("theme-toggle");
+const clearBoardBtn = document.getElementById("clear-board");
 
 let startTime, interval;
 let currentSentence = "";
-let highestWPM = localStorage.getItem("highestWPM") || 0;
-let totalWordsTyped = 0; // total words typed across sentences
-const testDuration = 60; // 1-minute timer
+let highestWPM = Number(localStorage.getItem("highestWPM")) || 0;
+let totalWordsTyped = 0;
+let testDuration = Number(durationEl.value);
+let isRunning = false;
 
-// Initialize highest WPM display
 highestEl.textContent = highestWPM;
+timerEl.textContent = testDuration + "s";
 
-// Load leaderboard
 loadLeaderboard();
+applyTheme(localStorage.getItem("theme") || "light");
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeToggle.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+}
+
+function setProgress(percent) {
+    progressBarEl.style.width = Math.min(Math.max(percent, 0), 100) + "%";
+}
 
 function startTest() {
+    testDuration = Number(durationEl.value);
     inputEl.value = "";
     inputEl.disabled = false;
     inputEl.focus();
@@ -41,19 +56,29 @@ function startTest() {
     currentSentence = getRandomSentence();
     showSentence(currentSentence);
     startTime = new Date();
+    isRunning = true;
+    startBtn.disabled = true;
+    durationEl.disabled = true;
+    timerEl.textContent = testDuration + "s";
+    setProgress(0);
     if(interval) clearInterval(interval);
-    interval = setInterval(updateStats, 100); // smooth updates
+    interval = setInterval(updateStats, 100);
 }
 
 function resetTest() {
     clearInterval(interval);
+    isRunning = false;
     inputEl.value = "";
     inputEl.disabled = true;
+    startBtn.disabled = false;
+    durationEl.disabled = false;
     sentenceEl.textContent = "Click \"Start Test\" to begin typing!";
     wpmEl.textContent = "0";
-    accuracyEl.textContent = "0";
-    timerEl.textContent = testDuration;
+    accuracyEl.textContent = "0%";
+    testDuration = Number(durationEl.value);
+    timerEl.textContent = testDuration + "s";
     totalWordsTyped = 0;
+    setProgress(0);
 }
 
 function getRandomSentence(excludeSentence = "") {
@@ -70,9 +95,10 @@ function showSentence(sentence) {
 
 function updateStats() {
     const now = new Date();
-    const elapsedTime = (now - startTime) / 1000; // seconds
+    const elapsedTime = (now - startTime) / 1000;
     const remainingTime = Math.max(testDuration - elapsedTime, 0);
-    timerEl.textContent = Math.ceil(remainingTime);
+    timerEl.textContent = Math.ceil(remainingTime) + "s";
+    setProgress((elapsedTime / testDuration) * 100);
 
     const input = inputEl.value;
     let correctChars = 0;
@@ -81,7 +107,7 @@ function updateStats() {
     sentenceSpans.forEach((span, idx) => {
         const char = input[idx];
         if(char == null) {
-            span.className = "";
+            span.className = idx === input.length ? "caret" : "";
         } else if(char === span.textContent) {
             span.className = "correct";
             correctChars++;
@@ -90,53 +116,76 @@ function updateStats() {
         }
     });
 
-    // Update words typed so far across all sentences
     const wordsTyped = input.split(" ").filter(word => word !== "").length + totalWordsTyped;
     const minutesElapsed = elapsedTime / 60;
     const wpm = minutesElapsed > 0 ? Math.round(wordsTyped / minutesElapsed) : 0;
     const accuracy = input.length > 0 ? Math.round((correctChars / input.length) * 100) : 0;
 
     wpmEl.textContent = wpm;
-    accuracyEl.textContent = accuracy;
+    accuracyEl.textContent = accuracy + "%";
 
-    // Update highest WPM
     if(wpm > highestWPM) {
         highestWPM = wpm;
         localStorage.setItem("highestWPM", highestWPM);
         highestEl.textContent = highestWPM;
     }
 
-    // Move to next sentence automatically without resetting timer
     if(input === currentSentence) {
         totalWordsTyped += input.split(" ").filter(word => word !== "").length;
         inputEl.value = "";
-        currentSentence = getRandomSentence(currentSentence); // ensure next sentence is different
+        currentSentence = getRandomSentence(currentSentence);
         showSentence(currentSentence);
     }
 
-    // End test when 1-minute timer finishes
     if(remainingTime <= 0) {
         clearInterval(interval);
+        isRunning = false;
         inputEl.disabled = true;
+        startBtn.disabled = false;
+        durationEl.disabled = false;
         updateLeaderboard(wpm);
-        timerEl.textContent = "0";
+        timerEl.textContent = "0s";
+        setProgress(100);
     }
 }
 
 function updateLeaderboard(score) {
     let scores = JSON.parse(localStorage.getItem("leaderboard")) || [];
     scores.push(score);
-    scores.sort((a,b) => b-a);
-    scores = scores.slice(0,5); // top 5
+    scores.sort((a, b) => b - a);
+    scores = scores.slice(0, 5);
     localStorage.setItem("leaderboard", JSON.stringify(scores));
     loadLeaderboard();
 }
 
 function loadLeaderboard() {
     const scores = JSON.parse(localStorage.getItem("leaderboard")) || [];
-    leaderboardEl.innerHTML = scores.map(score => `<li>${score} WPM</li>`).join("");
+    if(scores.length === 0) {
+        leaderboardEl.innerHTML = `<li class="empty">No scores yet. Complete a test to get on the board!</li>`;
+        return;
+    }
+    leaderboardEl.innerHTML = scores.map((score, i) => `<li><span class="rank">#${i + 1}</span><span>${score} WPM</span></li>`).join("");
 }
 
 startBtn.addEventListener("click", startTest);
 resetBtn.addEventListener("click", resetTest);
 inputEl.addEventListener("input", updateStats);
+
+durationEl.addEventListener("change", () => {
+    if(!isRunning) {
+        testDuration = Number(durationEl.value);
+        timerEl.textContent = testDuration + "s";
+    }
+});
+
+themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const next = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    localStorage.setItem("theme", next);
+});
+
+clearBoardBtn.addEventListener("click", () => {
+    localStorage.removeItem("leaderboard");
+    loadLeaderboard();
+});
