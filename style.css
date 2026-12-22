@@ -6,7 +6,7 @@
 }
 
 body {
-    background: #f0f2f5;
+    background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -92,4 +92,10 @@ button:hover {
 .leaderboard ol {
     text-align: left;
     padding-left: 20px;
+}
+
+.footer {
+    margin-top: 10px;
+    color: #888;
+    font-size: 0.85rem;
 }
