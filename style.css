@@ -84,6 +84,13 @@ h1 {
     color: var(--primary);
 }
 
+.icon-btn:focus-visible,
+select:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
 .controls {
     display: flex;
     justify-content: center;
@@ -187,7 +194,12 @@ textarea:disabled {
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    transition: transform 0.2s ease, background 0.3s ease;
+    transition: transform 0.2s ease, background 0.3s ease, border-color 0.2s ease;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
 }
 
 .stat-label {
@@ -334,6 +346,19 @@ textarea:disabled {
 }
 
 @media (max-width: 600px) {
+    body {
+        padding: 16px 0;
+    }
+
+    .container {
+        width: 92%;
+    }
+
+    .header {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
     h1 {
         font-size: 1.5rem;
     }
@@ -344,5 +369,17 @@ textarea:disabled {
 
     .sentence-card p {
         font-size: 1.05rem;
+    }
+
+    .buttons {
+        flex-direction: column;
+    }
+
+    .buttons .btn {
+        width: 100%;
+    }
+
+    .leaderboard-header h2 {
+        font-size: 1rem;
     }
 }
